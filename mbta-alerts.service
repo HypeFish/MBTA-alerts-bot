@@ -1,0 +1,16 @@
+[Unit]
+Description=MBTA alerts Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Adjust User and paths to match your Pi
+User=pi
+WorkingDirectory=/home/pi/mbta-alerts-bot
+EnvironmentFile=/home/pi/mbta-alerts-bot/.env
+ExecStart=/home/pi/mbta-alerts-bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
