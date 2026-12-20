@@ -1,5 +1,0 @@
-# Exact versions the bot was tested with. To upgrade: change them, run the tests, then deploy.
-discord.py==2.7.1
-aiohttp==3.14.5
-python-dotenv==1.2.4
-tzdata==2026.6; sys_platform == "win32"  # time zone data for quiet hours (Linux has it built in)

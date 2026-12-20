@@ -8,6 +8,8 @@ Wants=network-online.target
 User=pi
 WorkingDirectory=/home/pi/mbta-alerts-bot
 EnvironmentFile=/home/pi/mbta-alerts-bot/.env
+# .venv is created by `uv sync --frozen`; running its Python directly means startup
+# never depends on uv or the network.
 ExecStart=/home/pi/mbta-alerts-bot/.venv/bin/python bot.py
 Restart=always
 RestartSec=10

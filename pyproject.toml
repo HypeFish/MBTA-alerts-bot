@@ -1,0 +1,17 @@
+[project]
+name = "mbta-alerts-bot"
+version = "1.0.0"
+description = "Discord bot that posts MBTA subway alerts as they happen"
+readme = "README.md"
+requires-python = ">=3.13"
+# Exact versions the bot was tested with. To upgrade: change them, run `uv lock`,
+# run the tests, then deploy. uv.lock pins everything these depend on as well.
+dependencies = [
+    "discord.py==2.7.1",
+    "aiohttp==3.14.5",
+    "python-dotenv==1.2.4",
+    "tzdata==2026.6; sys_platform == 'win32'",  # time zone data for quiet hours (Linux has it built in)
+]
+
+[tool.uv]
+package = false  # an app run from this folder, not a library to install

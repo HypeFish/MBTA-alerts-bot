@@ -39,18 +39,19 @@ Streams MBTA subway delays and suspensions (Red, Orange, Blue, Green, Mattapan) 
 Request a free key at https://api-v3.mbta.com. The MBTA does not allow anonymous access to streaming, so the bot won't start without one.
 
 ### 3. Install
+The project uses [uv](https://docs.astral.sh/uv/). `uv sync` installs the Python version in `.python-version` (3.13) and the exact packages in `uv.lock`, so the Pi runs what was tested.
 ```bash
-sudo apt update && sudo apt install -y python3-venv unzip
-cd ~ && unzip mbta-alerts-bot.zip && cd mbta-alerts-bot
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env && nano .env               # paste DISCORD_TOKEN and MBTA_API_KEY
+curl -LsSf https://astral.sh/uv/install.sh | sh  # installs uv to ~/.local/bin; open a new shell after
+cd ~/mbta-alerts-bot                             # the project folder, copied over or cloned with git
+uv sync --frozen                                 # creates .venv exactly as uv.lock says
+cp .env.example .env && nano .env                # paste DISCORD_TOKEN and MBTA_API_KEY
 chmod 600 .env
 ```
+Don't copy `.venv` from another computer; `uv sync` builds the right one for the Pi.
 
 ### 4. Try it
 ```bash
-.venv/bin/python bot.py
+uv run bot.py
 ```
 You should see `Received full alert state: N alerts` within a few seconds. In your server, run `/setchannel`, then `/alerts`.
 
@@ -62,6 +63,14 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now mbta-alerts
 journalctl -u mbta-alerts -f        # watch logs
 ```
+The service starts `.venv/bin/python` directly, so booting never needs uv or the network.
+
+### Updating
+After copying or pulling new code:
+```bash
+uv sync --frozen && sudo systemctl restart mbta-alerts
+```
+To upgrade a package, change its version in `pyproject.toml`, run `uv lock`, run the tests, and commit both files.
 
 ## Owner pings and DMs
 
@@ -82,11 +91,10 @@ Set `OWNER_ID` in `.env` to your numeric Discord user ID: in Discord, turn on De
 
 ## Tests
 ```bash
-python3 -m unittest discover -s tests -v
+uv run python -m unittest discover -s tests -v
 ```
-They need no network and no Discord library. `test_core.py` covers parsing, filtering, active periods, the SSE parser, the stream request, and the SQLite store. `test_bot_logic.py` runs the posting/editing/resolving and reconnect logic against stand-ins for Discord, so it checks our logic but not how the real discord.py is called.
+They need no network and no Discord library. `test_core.py` covers parsing, filtering, active periods, the SSE parser, the stream request, and the SQLite store. `test_bot.py` runs the posting/editing/resolving, pings, quiet hours, problem DMs and reconnect logic against stand-ins for Discord, so it checks our logic but not how the real discord.py is called.
 
 ## Ideas for later
-- Re-post or ping when an alert's severity jumps.
 - Show affected stations in each alert.
 - Add Commuter Rail or bus lines (extend `SUBWAY_ROUTES` and `LINES` in `mbta.py`).
